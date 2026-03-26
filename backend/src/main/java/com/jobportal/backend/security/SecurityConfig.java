@@ -3,6 +3,7 @@ package com.jobportal.backend.security;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -36,8 +37,14 @@ public class SecurityConfig {
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // Auth routes — public
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/").permitAll()
+                // Job browsing — public (no login needed to view jobs)
+                .requestMatchers(HttpMethod.GET, "/api/jobs").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/jobs/{id}").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/jobs/search").permitAll()
+                // Everything else needs JWT token
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
